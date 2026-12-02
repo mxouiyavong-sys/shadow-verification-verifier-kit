@@ -1,6 +1,6 @@
 # Agent GhOsT77 Shadow Verification™ — External Verifier Kit
 
-[![DEUSPROOF certificate of birth](https://deusproof.com/api/verify/c6a2a712-061b-41a9-945e-8c9ea9bade50/badge.svg)](https://deusproof.com/verify/c6a2a712-061b-41a9-945e-8c9ea9bade50)
+[![DEUSPROOF certificate of birth](https://deusproof.com/api/verify/f552651d-3167-4541-8f6f-060732ab0983/badge.svg)](https://deusproof.com/verify/f552651d-3167-4541-8f6f-060732ab0983)
 
 Run an independent Shadow Verification™ verifier against the **live Base Sepolia testnet** deployment.
 Pure Python standard library, read-only by default, zero secrets, zero internal dependencies.
