@@ -1,0 +1,5 @@
+# Runtime: none (pure Python standard library, Python >= 3.9).
+# Optional faster Keccak-256 backend:
+pycryptodome>=3.19
+# Tests:
+pytest>=7

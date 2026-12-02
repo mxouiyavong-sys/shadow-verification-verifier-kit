@@ -1,0 +1,46 @@
+{
+ "limitations": "Partial screen; cannot certify safety, executable depth or audit completeness. Verdict is never PASS. Informational only, not financial advice. Data from public sources at observation time; may be incomplete.",
+ "liquidityAssessment": {
+  "assessment": "deep (reported, not executable depth)",
+  "buys24h": 1537,
+  "pairCreatedAt": null,
+  "pools": 30,
+  "sells24h": 1413,
+  "topPool": {
+   "dex": "aero",
+   "liquidityUsd": 870967.96,
+   "url": "https://dexscreener.com/base/0x792f465e0434fb1028ea3bfeb05240cb839c4e04"
+  },
+  "totalLiquidityUsd": 4067288.67,
+  "volume24hUsd": 2722968.28
+ },
+ "observedAt": "2026-11-03T03:13:45Z",
+ "riskFlags": [
+  "Mintable supply",
+  "Owner can change balances",
+  "Hidden owner"
+ ],
+ "socialSignals": {
+  "headlines": [
+   {
+    "title": "Virtuals Protocol Price Today in India | VIRTUAL to INR Live Price & Chart - Binance",
+    "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9mZExCaF9DWU5IajIydGUxNExqVEVDcjg0ajRwN2dQY1lJa2wwMTZyeTc1ZnhYV3B0ekYtRUNEdWFjSFhoWHRfUkxYanhBUGlqWFVrdGh0NmtFcHdTMVd6cGpB?oc=5"
+   },
+   {
+    "title": "ACX at Bitvavo: trading ends on October 27 - CryptoTicker.io",
+    "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9KVFJ0OUIzUS1XWWMtZWNMOURRS1hvME1ZZlJBWnY2cDVnZzUxNE5HX1Bwd2NkZ2J3YVJCVGVfV3pnWEJZcy1iTHEtMzN2ZW1oWTJJcWlVVTlHTi1iM0VkX3VnT3g3NEN2OEE?oc=5"
+   }
+  ],
+  "holderCount": "1017713",
+  "manipulationFlags": [],
+  "newsMentions14d": 2,
+  "note": "Public web/news evidence only; no X/Discord access.",
+  "polarity": "neutral"
+ },
+ "sources": [
+  "https://gopluslabs.io",
+  "https://dexscreener.com",
+  "https://news.google.com"
+ ],
+ "verdict": "ALERT"
+}

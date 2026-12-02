@@ -1,0 +1,10 @@
+Agent GhOsT77 Shadow Verification™ — External Verifier Kit
+© 2026 M.X. Built by M.X. & the Agent GhOsT77 Team.
+
+"Agent GhOsT77" and "Shadow Verification" are trademarks (™) of M.X. The MIT license
+covers this source code only; it does not grant rights to use these names or logos to
+endorse or promote derived products.
+
+This kit targets the Base Sepolia TESTNET. The contracts use mock tokens (tGHOST77, tUSDC)
+with no monetary value. Nothing in this kit signs or broadcasts transactions.
+Provided as-is, without warranty; not financial or investment advice.

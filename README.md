@@ -1,0 +1,79 @@
+# Agent GhOsT77 Shadow Verification™ — External Verifier Kit
+
+Run an independent Shadow Verification™ verifier against the **live Base Sepolia testnet** deployment.
+Pure Python standard library, read-only by default, zero secrets, zero internal dependencies.
+
+> Built by M.X. & the Agent GhOsT77 Team. · © 2026 M.X. · MIT licensed
+
+## Quickstart
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[fast,test]"          # or: no install at all, use `python -m shadow_verifier`
+
+shadow-verify contracts                 # public testnet addresses
+shadow-verify status                    # read-only health + parameters of VerifierBond / JobEscrow
+shadow-verify verify-tx                 # inspect the known finalized proof tx (default)
+shadow-verify verify-tx 0x<64-hex tx>   # inspect any Base Sepolia tx
+shadow-verify job 2                     # read-only view of a JobEscrow job
+shadow-verify canonicalize output.json  # L1 canonical JSON + SHA-256 + Keccak-256
+shadow-verify commit --job-id 7 --node 0xYourVerifier --input output.json --save reveal-7.json
+pytest -q                               # offline unit tests;  pytest -q --live  adds read-only RPC checks
+```
+
+## How it works
+
+1. **Deterministic L1 canonicalization.** Every honest verifier re-runs the job and canonicalizes its JSON output:
+   volatile metadata is stripped (`observedAt`/`generatedAt`/`fetchedAt`/`checkedAt`, `ts`/`timestamp`,
+   `historyFrom`/`historyTo`, `secs`/`latencyMs`/`elapsedMs`/`durationMs`, "Observed/Generated/Fetched <ISO>" text
+   stamps), JSON-in-string values are parsed, then it is serialized with sorted keys, compact separators and ASCII
+   escaping. The SHA-256 of those bytes is the **result hash**. This is byte-compatible with the digests revealed
+   on-chain (Job #2 reveal: `0x099852…bb780`). `--nfc` adds Unicode NFC normalization (opt-in; changes the digest).
+2. **Sealed commit-reveal.** During the commit window each verifier submits
+   `keccak256(abi.encodePacked(chainid, JobEscrow, jobId, verifier, resultHash, salt))` — exactly
+   `JobEscrow._commitHash`. The salt is 32 bytes from the OS CSPRNG. After the commit deadline, the verifier reveals
+   `(resultHash, salt)`; mismatches revert with `BadReveal`. Commits are bound to the verifier address and domain
+   separated by chain id + contract, so copying someone else's commitment is useless.
+3. **Hidden canary traps.** Some jobs are known-answer canaries whose commitment is indistinguishable on-chain from a
+   normal job's blinding hash; wrong answers on canaries are slashed.
+4. **Settlement.** A committee majority (≥ n/2+1) wins; dissent and silence are slashed from the `VerifierBond`;
+   70% of the fee goes to honest verifiers as pull-payments, 30% to treasury/audit pool.
+5. **Zero-energy participation.** Verification is re-running a small deterministic check — no mining, no GPUs.
+
+This kit only *computes* hashes and *reads* chain state. Submitting `commitResult` / `revealResult` transactions is
+left to your own wallet tooling (e.g. Foundry `cast send`), so the kit never touches a private key.
+
+## Base Sepolia testnet contracts (chain id 84532)
+
+| Contract | Address |
+|---|---|
+| VerifierBond | `0x03Ea22FD26851Cb35e617ef301172C84773E6603` |
+| JobEscrow | `0xfaA019d593e7bff2F4caeFCa48aDdE726Af4c711` |
+| tGHOST77 (mock bond token) | `0xDD35c412444fB755c4699fC69736c629269E494D` |
+| tUSDC (mock payment token) | `0xE4Cd63834d15b3F8CcEfd3D2411694Ff9DFe2E1B` |
+| Known finalized proof tx | [`0xabb328d5…3ec47`](https://sepolia.basescan.org/tx/0xabb328d5261200484a90e871249c8e1135fc2ae6061e89ac98cc1706c383ec47) |
+
+Live Proof Explorer (read-only view of on-chain receipts): <https://ghost77-holder-scan.vercel.app/proof-explorer>
+
+Mock tokens only — no monetary value. Mainnet bonding is gated until `$GHOST77` graduates on Base.
+
+## Security notes
+
+* **Read-only RPC**, pinned to `https://sepolia.base.org` (no user-supplied URLs ⇒ no SSRF); TLS verified;
+  5 s connect / 10 s read timeouts; redirects never followed; 1 MB response cap; method allow-list
+  (`eth_sendRawTransaction` and friends are refused); wrong chain id is refused.
+* **Strict input validation:** addresses (`0x` + 40 hex, EIP-55 checked when mixed-case), bytes32 / tx hashes
+  (`0x` + 64 hex), uint256 bounds. JSON input ≤ 32 KB, nesting depth ≤ 40, NaN/Infinity rejected.
+* **No `eval`/`exec`/shell**, no pickle, no dynamic imports. Errors are sanitized (no stack traces or paths).
+* **Salt secrecy:** `--save` writes a *new* file with mode `0600`, refusing to overwrite or follow symlinks.
+  Keep it private until your reveal, never reuse a salt.
+
+## Layout
+
+```
+shadow_verifier/  canonical.py  commit.py  keccak.py  rpc.py  chain.py  validate.py  cli.py  constants.py
+tests/            offline unit tests + `--live` read-only Base Sepolia checks, public on-chain test vectors
+```
+
+---
+Agent GhOsT77 Shadow Verification™ · Built by M.X. & the Agent GhOsT77 Team. · © 2026 M.X.
