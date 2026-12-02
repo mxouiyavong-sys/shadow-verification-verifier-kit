@@ -64,6 +64,22 @@ Live Proof Explorer (read-only view of on-chain receipts): <https://ghost77-hold
 
 Mock tokens only — no monetary value. Mainnet bonding is gated until `$GHOST77` graduates on Base.
 
+## Security & External Audit Package
+
+Frozen v2 contract sources, Foundry and static-analysis reports, and the governance handoff runbook are published for independent review:
+
+<https://github.com/mxouiyavong-sys/shadow-verification-audit-package>
+
+VerifierBond, JobEscrow, and the 48 h TimelockController are **exact-match verified** on Sourcify, Blockscout, and BaseScan Sepolia:
+
+| Contract | BaseScan Sepolia (source) |
+|---|---|
+| VerifierBond v2 | [Verified](https://sepolia.basescan.org/address/0xDB7f0A02F3EC8C1E8dc5f0701c0808996BFa0F06#code) |
+| JobEscrow v2 | [Verified](https://sepolia.basescan.org/address/0x4dbaAEF24E015ec06a437912d1d90145837E9fFC#code) |
+| TimelockController (minDelay 48 h) | [Verified](https://sepolia.basescan.org/address/0x7De9EbdF6D3dC2c0D5D1945FB1DEd3aE37FD628D#code) |
+
+As of 2026-12-02 (US Eastern), `pauser()` on both contracts is the governance Safe [`0xDa9fc0adF57B913dCBAEcc18BBf97850A8DB7Fd6`](https://sepolia.basescan.org/address/0xDa9fc0adF57B913dCBAEcc18BBf97850A8DB7Fd6) (the testnet EOA above was the prior drill pauser). The Timelock is the pending owner; `acceptOwnership()` becomes executable Fri Dec 4 2026, 9:14:57 AM EST.
+
 ## Security notes
 
 * **Read-only RPC**, pinned to `https://sepolia.base.org` (no user-supplied URLs ⇒ no SSRF); TLS verified;
