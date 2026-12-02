@@ -4,11 +4,13 @@
 import datetime as _dt
 
 from . import validate
-from .constants import CHAIN_ID, CONTRACTS, EXPLORER
+from .constants import CHAIN_ID, CONTRACTS, EXPLORER, SUPERSEDED_V1
 from .keccak import keccak256
 from .rpc import RpcClient, RpcError
 
 _BY_ADDR = {a.lower(): n for n, a in CONTRACTS.items()}
+# v1 receipts stay inspectable and are labelled as superseded.
+_BY_ADDR.update({a.lower(): n + " (v1, superseded)" for n, a in SUPERSEDED_V1.items() if n != "proof_tx"})
 
 EVENT_SIGS = [
     # JobEscrow
@@ -21,6 +23,8 @@ EVENT_SIGS = [
     "Staked(address,uint256,uint256)", "UnstakeRequested(address,uint256,uint64)", "Withdrawn(address,uint256)",
     "Slashed(address,uint256,uint256)", "SlashCredited(address,uint256)", "SlashClaimed(address,uint256)",
     "SlashClaimedTo(address,address,uint256)",
+    # v2 pause-only guardian + OpenZeppelin Pausable
+    "PauserSet(address,address)", "Paused(address)", "Unpaused(address)",
     # ERC-20
     "Transfer(address,address,uint256)", "Approval(address,address,uint256)",
 ]
@@ -87,7 +91,7 @@ def inspect_tx(tx_hash, client=None):
         block=blk_no, timestamp=ts, timestamp_utc=_iso(ts) if ts else None,
         gas_used=_int(rc.get("gasUsed")), effective_gas_price_wei=_int(rc.get("effectiveGasPrice")),
         log_count=len(rc.get("logs") or []), logs=logs, contracts_touched=touched,
-        touches_shadow_verification=bool({"VerifierBond", "JobEscrow"} & set(touched)),
+        touches_shadow_verification=any(t.split(" ")[0] in ("VerifierBond", "JobEscrow") for t in touched),
     )
     return out
 
@@ -117,13 +121,15 @@ def status(client=None):
     code = {n: len((c.call("eth_getCode", [addr, "latest"]) or "0x")) > 2 for n, addr in CONTRACTS.items()}
     bond = {"address": B, "token": a(B, "TOKEN()"), "min_bond_raw": u(B, "MIN_BOND()"),
             "unbond_cooldown_s": u(B, "UNBOND_COOLDOWN()"), "escrow": a(B, "escrow()"),
-            "owner": a(B, "owner()"), "treasury": a(B, "treasury()"), "paused": bool(u(B, "paused()"))}
+            "owner": a(B, "owner()"), "treasury": a(B, "treasury()"), "paused": bool(u(B, "paused()")),
+            "pauser": a(B, "pauser()")}
     esc = {"address": E, "payment_token": a(E, "PAYMENT_TOKEN()"), "bond": a(E, "BOND()"),
            "next_job_id": u(E, "nextJobId()"), "min_fee_raw": u(E, "MIN_FEE()"),
            "finalize_delay_s": u(E, "FINALIZE_DELAY()"), "slash_mismatch_bps": u(E, "SLASH_MISMATCH_BPS()"),
            "slash_noreveal_bps": u(E, "SLASH_NOREVEAL_BPS()"), "slash_canary_bps": u(E, "SLASH_CANARY_BPS()"),
            "owner": a(E, "owner()"), "job_coordinator": a(E, "jobCoordinator()"),
-           "treasury": a(E, "treasury()"), "audit_pool": a(E, "auditPool()"), "paused": bool(u(E, "paused()"))}
+           "treasury": a(E, "treasury()"), "audit_pool": a(E, "auditPool()"), "paused": bool(u(E, "paused()")),
+           "pauser": a(E, "pauser()")}
     pad = lambda addr: addr[2:].lower().rjust(64, "0")  # noqa: E731
     esc["escrowed_payment_token_raw"] = int(_eth_call(c, CONTRACTS["tUSDC"], "balanceOf(address)", pad(E)), 16)
     bond["bonded_token_balance_raw"] = int(_eth_call(c, CONTRACTS["tGHOST77"], "balanceOf(address)", pad(B)), 16)

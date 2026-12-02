@@ -15,7 +15,7 @@ shadow-verify contracts                 # public testnet addresses
 shadow-verify status                    # read-only health + parameters of VerifierBond / JobEscrow
 shadow-verify verify-tx                 # inspect the known finalized proof tx (default)
 shadow-verify verify-tx 0x<64-hex tx>   # inspect any Base Sepolia tx
-shadow-verify job 2                     # read-only view of a JobEscrow job
+shadow-verify job 1                     # read-only view of a JobEscrow job
 shadow-verify canonicalize output.json  # L1 canonical JSON + SHA-256 + Keccak-256
 shadow-verify commit --job-id 7 --node 0xYourVerifier --input output.json --save reveal-7.json
 pytest -q                               # offline unit tests;  pytest -q --live  adds read-only RPC checks
@@ -43,15 +43,22 @@ pytest -q                               # offline unit tests;  pytest -q --live 
 This kit only *computes* hashes and *reads* chain state. Submitting `commitResult` / `revealResult` transactions is
 left to your own wallet tooling (e.g. Foundry `cast send`), so the kit never touches a private key.
 
-## Base Sepolia testnet contracts (chain id 84532)
+## Base Sepolia testnet contracts v2 (chain id 84532)
 
 | Contract | Address |
 |---|---|
-| VerifierBond | `0x03Ea22FD26851Cb35e617ef301172C84773E6603` |
-| JobEscrow | `0xfaA019d593e7bff2F4caeFCa48aDdE726Af4c711` |
+| VerifierBond (v2, pauser-enabled) | `0xDB7f0A02F3EC8C1E8dc5f0701c0808996BFa0F06` |
+| JobEscrow (v2, pauser-enabled) | `0x4dbaAEF24E015ec06a437912d1d90145837E9fFC` |
 | tGHOST77 (mock bond token) | `0xDD35c412444fB755c4699fC69736c629269E494D` |
 | tUSDC (mock payment token) | `0xE4Cd63834d15b3F8CcEfd3D2411694Ff9DFe2E1B` |
-| Known finalized proof tx | [`0xabb328d5…3ec47`](https://sepolia.basescan.org/tx/0xabb328d5261200484a90e871249c8e1135fc2ae6061e89ac98cc1706c383ec47) |
+| Pause-only guardian (`pauser`, testnet EOA) | `0xE47da56e63C5c5B3030Ada5F22DaDE1740F02175` |
+| Known finalized proof tx (v2 Job #1) | [`0x6e972d8d…5d2e3`](https://sepolia.basescan.org/tx/0x6e972d8d4c9fc767c49f9ef862346c9a2a21577e2bcdb97e7a40c9d23d65d2e3) |
+
+v2 adds an instant pause-only `pauser` role: it can call `VerifierBond.pause()` / `JobEscrow.pauseNewJobs()`
+immediately, while `unpause()` / `unpauseNewJobs()` / `setPauser()` stay owner-only (48 h timelock on mainnet).
+All of this was exercised live on Base Sepolia before this kit was repointed.
+
+Superseded v1 pair (pre-pauser, kept for history only): VerifierBond `0x03Ea22FD26851Cb35e617ef301172C84773E6603`, JobEscrow `0xfaA019d593e7bff2F4caeFCa48aDdE726Af4c711`.
 
 Live Proof Explorer (read-only view of on-chain receipts): <https://ghost77-holder-scan.vercel.app/proof-explorer>
 

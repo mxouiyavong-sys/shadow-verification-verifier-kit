@@ -121,15 +121,20 @@ def test_live_known_proof_tx():
 @pytest.mark.live
 def test_live_status_healthy():
     s = chain.status()
-    assert s["healthy"] and s["JobEscrow"]["next_job_id"] >= 3
+    assert s["healthy"] and s["JobEscrow"]["next_job_id"] >= 2
+    assert not s["JobEscrow"]["paused"] and not s["VerifierBond"]["paused"]
+    assert s["JobEscrow"]["pauser"] == s["VerifierBond"]["pauser"] != "0x" + "0" * 40
+    assert s["JobEscrow"]["escrowed_payment_token_raw"] == 0
 
 
 @pytest.mark.live
 def test_live_commit_matches_contract_view():
-    from tests.test_commit import EXPECTED, NODE, RESULT, SALT
+    from tests.test_commit import EXPECTED, JOB, NODE, RESULT, SALT
     from shadow_verifier import commit
     c = rpc.RpcClient()
-    data = (chain.selector("commitHashFor(uint256,address,bytes32,bytes32)") + hex(2)[2:].rjust(64, "0")
+    data = (chain.selector("commitHashFor(uint256,address,bytes32,bytes32)") + hex(JOB)[2:].rjust(64, "0")
             + NODE[2:].lower().rjust(64, "0") + RESULT[2:] + SALT[2:])
     onchain = c.call("eth_call", [{"to": CONTRACTS["JobEscrow"], "data": data}, "latest"])
-    assert onchain == EXPECTED == commit.commit_hash(2, NODE, RESULT, SALT)
+    assert onchain == EXPECTED == commit.commit_hash(JOB, NODE, RESULT, SALT)
+    commit_of = chain.selector("commitOf(uint256,address)") + hex(JOB)[2:].rjust(64, "0") + NODE[2:].lower().rjust(64, "0")
+    assert c.call("eth_call", [{"to": CONTRACTS["JobEscrow"], "data": commit_of}, "latest"]) == EXPECTED

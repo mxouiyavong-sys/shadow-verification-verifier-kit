@@ -9,7 +9,8 @@ from shadow_verifier.canonical import InputError, canonicalize, canonicalize_tex
 from shadow_verifier.keccak import keccak256, keccak256_pure
 
 VEC = os.path.join(os.path.dirname(__file__), "vectors")
-# The L1 digest both honest verifiers revealed on Base Sepolia in Job #2 (revealResult tx 0x5d32b46a…).
+# The L1 digest both honest verifiers revealed on Base Sepolia: v2 Job #1 (revealResult tx 0xacfe73de…) and
+# superseded v1 Job #2 (revealResult tx 0x5d32b46a…).
 ONCHAIN_L1_DIGEST = "0x099852802a28213094b7f2e1a35d75e13b92f93ef6e2207a7843b537661bb780"
 
 
